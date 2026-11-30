@@ -5,13 +5,19 @@ on:
   push:
     branches: [main]
 
+permissions: {}
+
+concurrency:
+  group: deploy-dev
+  cancel-in-progress: true
+
 jobs:
   deploy:
     name: Deploy
     runs-on: ubuntu-latest
     permissions:
-      id-token: write
-      contents: read
+      id-token: write # Needed to communicate with AWS
+      contents: read # Needed to check out code
     environment: dev
     concurrency: dev
     env:
