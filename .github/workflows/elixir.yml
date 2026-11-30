@@ -2,6 +2,12 @@ name: Elixir CI
 
 on: [push, pull_request]
 
+permissions: {}
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
+
 jobs:
   asdf:
     name: ASDF
@@ -66,9 +72,12 @@ jobs:
         run: mix test --cover
       - name: Save PR information
         run: |
-          echo "${{ github.event.pull_request.number }}" > cover/PR_NUMBER
-          echo "${{ github.event.pull_request.head.sha }}" > cover/PR_SHA
+          echo "${PR_NUMBER}" > cover/PR_NUMBER
+          echo "${PR_SHA}" > cover/PR_SHA
         if: github.event.pull_request
+        env:
+          PR_NUMBER: ${{ github.event.pull_request.number }}
+          PR_SHA: ${{ github.event.pull_request.head.sha }}
       - name: Upload coverage artifact
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
